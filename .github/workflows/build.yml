@@ -5,6 +5,9 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -68,7 +71,7 @@ jobs:
       run: |
         set -o pipefail
         python3 --version
-        python3.10 -m buildozer -v android debug 2>&1 | tee build.log
+        echo "y" | python3.10 -m buildozer -v android debug 2>&1 | tee build.log
 
     - name: Upload Build Log
       if: always()
@@ -84,7 +87,6 @@ jobs:
         name: NOVA-APK
         path: bin/*.apk
 
-    # BURASI ÇOK ÖNEMLİ: APK'yı otomatik olarak Releases kısmına yükler
     - name: Create GitHub Release
       if: success()
       uses: softprops/action-gh-release@v1
