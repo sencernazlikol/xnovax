@@ -1,16 +1,44 @@
 # -*- coding: utf-8 -*-
+import traceback
 from kivy.app import App
 from kivy.uix.tabbedpanel import TabbedPanel, TabbedPanelItem
 from kivy.uix.scrollview import ScrollView
-from modules.network_tool import NetworkToolPanel
-from modules.qr_tool import QRToolPanel
+from kivy.uix.label import Label
+from kivy.uix.textinput import TextInput
 
-class DolphyPyRoot(TabbedPanel):
+GLOBAL_HATA = ""
+try:
+    from modules.osint_tool import OsintPanel
+    from modules.network_tool import NetworkToolPanel
+    from modules.ad_tool import AdToolPanel
+    from modules.bluetooth_tool import BluetoothToolPanel
+    from modules.nfc_tool import NFCToolPanel
+    from modules.camera_tool import CameraToolPanel
+    MODULES_LOADED = True
+except Exception as e:
+    MODULES_LOADED = False
+    GLOBAL_HATA = traceback.format_exc()
+
+class NOVARoot(TabbedPanel):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.do_default_tab = False
-        self._add_tab("Ağ", NetworkToolPanel())
-        self._add_tab("QR", QRToolPanel())
+        if not MODULES_LOADED:
+            sekme = TabbedPanelItem(text="HATA")
+            sekme.add_widget(TextInput(text=GLOBAL_HATA, readonly=True, font_size=10))
+            self.add_widget(sekme)
+            return
+        try:
+            self._add_tab("OSINT", OsintPanel())
+            self._add_tab("Ağ", NetworkToolPanel())
+            self._add_tab("Reklam", AdToolPanel())
+            self._add_tab("Bluetooth", BluetoothToolPanel())
+            self._add_tab("NFC", NFCToolPanel())
+            self._add_tab("Kamera", CameraToolPanel())
+        except Exception as e:
+            sekme = TabbedPanelItem(text="HATA")
+            sekme.add_widget(TextInput(text=traceback.format_exc(), readonly=True, font_size=10))
+            self.add_widget(sekme)
 
     def _add_tab(self, baslik, panel):
         sekme = TabbedPanelItem(text=baslik)
@@ -19,10 +47,10 @@ class DolphyPyRoot(TabbedPanel):
         sekme.add_widget(kaydirma)
         self.add_widget(sekme)
 
-class DolphyPyApp(App):
-    title = "DolphyPy"
+class NOVAApp(App):
+    title = "NOVA"
     def build(self):
-        return DolphyPyRoot()
+        return NOVARoot()
 
 if __name__ == "__main__":
-    DolphyPyApp().run()
+    NOVAApp().run()
