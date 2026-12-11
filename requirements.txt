@@ -1,0 +1,5 @@
+kivy
+qrcode[pil]
+pyjnius
+plyer
+buildozer
