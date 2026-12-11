@@ -4,7 +4,6 @@ from kivy.app import App
 from kivy.uix.tabbedpanel import TabbedPanel, TabbedPanelItem
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.label import Label
-from kivy.uix.textinput import TextInput
 
 GLOBAL_HATA = ""
 try:
@@ -23,11 +22,14 @@ class NOVARoot(TabbedPanel):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.do_default_tab = False
+        
         if not MODULES_LOADED:
             sekme = TabbedPanelItem(text="HATA")
-            sekme.add_widget(TextInput(text=GLOBAL_HATA, readonly=True, font_size=10))
+            hata_etiketi = Label(text=GLOBAL_HATA, font_size=12, text_size=(self.width - 20, None), valign='top')
+            sekme.add_widget(hata_etiketi)
             self.add_widget(sekme)
             return
+
         try:
             self._add_tab("OSINT", OsintPanel())
             self._add_tab("Ağ", NetworkToolPanel())
@@ -37,7 +39,7 @@ class NOVARoot(TabbedPanel):
             self._add_tab("Kamera", CameraToolPanel())
         except Exception as e:
             sekme = TabbedPanelItem(text="HATA")
-            sekme.add_widget(TextInput(text=traceback.format_exc(), readonly=True, font_size=10))
+            sekme.add_widget(Label(text=traceback.format_exc(), font_size=12))
             self.add_widget(sekme)
 
     def _add_tab(self, baslik, panel):
