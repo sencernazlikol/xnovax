@@ -65,9 +65,10 @@ class NOVAApp(MDApp):
         
         return self.screen_manager
 
-    def _buton_ekle(self, grid, text, icon, ekran_adi):
+       def _buton_ekle(self, grid, text, icon, ekran_adi):
+        # İkonları şimdilik kaldırdık, düz buton yaptık
         btn = MDRectangleFlatIconButton(
-            icon=icon, text=text, 
+            text=text, 
             theme_text_color="Custom", text_color=ACCENT_COLOR, 
             line_color=ACCENT_COLOR, font_size=16,
             size_hint_y=None, height=100
