@@ -62,14 +62,22 @@ jobs:
         python -m pip install buildozer==1.5.0 cython==0.29.36
         python -m buildozer --version
 
-    - name: Build with Buildozer
+       - name: Build with Buildozer
       env:
         JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
         MAKEFLAGS: -j1
         BUILDOZER_ALLOW_ROOT: "1"
         BUILDOZER_WARN_ON_ROOT: "0"
+        # Python 3.10'u sistemin her yerine zorla tanıtıyoruz
+        PYTHON: /opt/hostedtoolcache/Python/3.10.22/x64/bin/python
+        PYTHONPATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages
       run: |
         set -o pipefail
+        # Python 3.10'u sistemin varsayılanı yap
+        sudo ln -sf /opt/hostedtoolcache/Python/3.10.22/x64/bin/python3.10 /usr/bin/python3
+        sudo ln -sf /opt/hostedtoolcache/Python/3.10.22/x64/bin/python3.10 /usr/bin/python
+        sudo ln -sf /opt/hostedtoolcache/Python/3.10.22/x64/bin/pip /usr/bin/pip
+        
         python3 --version
         echo "y" | python3.10 -m buildozer -v android debug 2>&1 | tee build.log
 
