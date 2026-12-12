@@ -1,20 +1,24 @@
 # -*- coding: utf-8 -*-
 import traceback
-from kivy.app import App
+from kivymd.app import MDApp
+from kivymd.uix.screenmanager import MDScreenManager
+from kivymd.uix.screen import MDScreen
+from kivymd.uix.toolbar import MDTopAppBar
+from kivymd.uix.boxlayout import MDBoxLayout
+from kivymd.uix.gridlayout import MDGridLayout
+from kivymd.uix.button import MDRectangleFlatIconButton
+from kivymd.uix.label import MDLabel
+from kivymd.uix.dialog import MDDialog
 from kivy.core.window import Window
-from kivy.uix.tabbedpanel import TabbedPanel, TabbedPanelItem
-from kivy.uix.scrollview import ScrollView
-from kivy.uix.label import Label
-from kivy.uix.boxlayout import BoxLayout
-from kivy.uix.button import Button
-from kivy.graphics import Color, RoundedRectangle
+from kivy.utils import get_color_from_hex
 
-# Koyu Hacker Teması Renkleri
-Window.clearcolor = (0.05, 0.05, 0.05, 1)  # Arka plan siyah
-TEXT_COLOR = (0.0, 1.0, 0.0, 1) # Matrix Yeşili
-BTN_COLOR = (0.1, 0.2, 0.1, 1) # Koyu Yeşil
+# Koyu Tema Renkleri
+Window.clearcolor = get_color_from_hex('#121212') # Derin Siyah
+BG_COLOR = get_color_from_hex('#1E1E1E') # Kart Rengi
+ACCENT_COLOR = get_color_from_hex('#00FF00') # Matrix Yeşili
+TEXT_COLOR = get_color_from_hex('#FFFFFF')
 
-GLOBAL_HATA = ""
+# Modülleri içe aktar
 try:
     from modules.osint_tool import OsintPanel
     from modules.network_tool import NetworkToolPanel
@@ -26,46 +30,78 @@ except Exception as e:
     MODULES_LOADED = False
     GLOBAL_HATA = traceback.format_exc()
 
-class NOVARoot(TabbedPanel):
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.do_default_tab = False
-        self.background_color = (0, 0, 0, 1)
-        self.tab_width = 120
+class NOVAApp(MDApp):
+    def build(self):
+        self.theme_cls.theme_style = "Dark"
+        self.theme_cls.primary_palette = "Green"
         
         if not MODULES_LOADED:
-            sekme = TabbedPanelItem(text="HATA")
-            sekme.add_widget(Label(text=GLOBAL_HATA, color=(1,0,0,1), font_size=12))
-            self.add_widget(sekme)
-            return
+            return MDLabel(text=f"HATA:\n{GLOBAL_HATA}", theme_text_color="Custom", text_color=(1,0,0,1))
 
-        try:
-            self._add_tab("OSINT", OsintPanel())
-            self._add_tab("Ağ", NetworkToolPanel())
-            # Reklam yerine artık Bluetooth'tan güçlü bir tarayıcı ekliyoruz
-            self._add_tab("BT Scanner", BluetoothToolPanel())
-            self._add_tab("NFC", NFCToolPanel())
-            self._add_tab("Kamera", CameraToolPanel())
-        except Exception as e:
-            sekme = TabbedPanelItem(text="HATA")
-            sekme.add_widget(Label(text=traceback.format_exc(), color=(1,0,0,1), font_size=12))
-            self.add_widget(sekme)
+        # Ana Ekran Yöneticisi
+        self.screen_manager = MDScreenManager()
+        
+        # 1. ANA MENÜ EKRANI (Dashboard)
+        self.main_screen = MDScreen(name="main")
+        main_layout = MDBoxLayout(orientation="vertical")
+        
+        # Üst Bar
+        toolbar = MDTopAppBar(title="NOVA: Cyber Tool", md_bg_color=BG_COLOR, specific_text_color=ACCENT_COLOR)
+        main_layout.add_widget(toolbar)
+        
+        # Butonların olduğu grid
+        grid = MDGridLayout(cols=2, spacing=10, padding=20)
+        
+        # Şık Butonlar
+        btn_osint = MDRectangleFlatIconButton(icon="account-search", text="OSINT", theme_text_color="Custom", text_color=ACCENT_COLOR, line_color=ACCENT_COLOR, font_size=18)
+        btn_osint.bind(on_release=lambda x: self.ekran_degistir("osint"))
+        
+        btn_network = MDRectangleFlatIconButton(icon="wifi", text="AĞ", theme_text_color="Custom", text_color=ACCENT_COLOR, line_color=ACCENT_COLOR, font_size=18)
+        btn_network.bind(on_release=lambda x: self.ekran_degistir("network"))
+        
+        btn_bt = MDRectangleFlatIconButton(icon="bluetooth", text="BT TARA", theme_text_color="Custom", text_color=ACCENT_COLOR, line_color=ACCENT_COLOR, font_size=18)
+        btn_bt.bind(on_release=lambda x: self.ekran_degistir("bluetooth"))
+        
+        btn_nfc = MDRectangleFlatIconButton(icon="nfc", text="NFC", theme_text_color="Custom", text_color=ACCENT_COLOR, line_color=ACCENT_COLOR, font_size=18)
+        btn_nfc.bind(on_release=lambda x: self.ekran_degistir("nfc"))
+        
+        btn_cam = MDRectangleFlatIconButton(icon="camera", text="KAMERA", theme_text_color="Custom", text_color=ACCENT_COLOR, line_color=ACCENT_COLOR, font_size=18)
+        btn_cam.bind(on_release=lambda x: self.ekran_degistir("camera"))
 
-    def _add_tab(self, baslik, panel):
-        sekme = TabbedPanelItem(text=f"[color=00FF00]{baslik}[/color]", markup=True)
-        # Sekme tasarımını koyulaştır
-        with sekme.canvas.before:
-            Color(0.1, 0.1, 0.1, 1)
-            self.rect = RoundedRectangle(pos=sekme.pos, size=sekme.size, radius=[(5,5)])
-        kaydirma = ScrollView()
-        kaydirma.add_widget(panel)
-        sekme.add_widget(kaydirma)
-        self.add_widget(sekme)
+        grid.add_widget(btn_osint)
+        grid.add_widget(btn_network)
+        grid.add_widget(btn_bt)
+        grid.add_widget(btn_nfc)
+        grid.add_widget(btn_cam)
+        
+        main_layout.add_widget(grid)
+        self.main_screen.add_widget(main_layout)
+        self.screen_manager.add_widget(self.main_screen)
+        
+        # Modül Ekranları (Ayrı ayrı sayfalar olarak)
+        self.ekran_ekle("osint", OsintPanel(), "OSINT")
+        self.ekran_ekle("network", NetworkToolPanel(), "Ağ Tarama")
+        self.ekran_ekle("bluetooth", BluetoothToolPanel(), "Bluetooth")
+        self.ekran_ekle("nfc", NFCToolPanel(), "NFC")
+        self.ekran_ekle("camera", CameraToolPanel(), "Kamera")
+        
+        return self.screen_manager
 
-class NOVAApp(App):
-    title = "NOVA: Cyber Tool"
-    def build(self):
-        return NOVARoot()
+    def ekran_ekle(self, isim, panel, baslik):
+        ekran = MDScreen(name=isim)
+        layout = MDBoxLayout(orientation="vertical")
+        
+        # Geri Dön Butonlu Toolbar
+        toolbar = MDTopAppBar(title=baslik, left_action_items=[["arrow-left", lambda x: self.ekran_degistir("main")]], md_bg_color=BG_COLOR, specific_text_color=ACCENT_COLOR)
+        layout.add_widget(toolbar)
+        
+        # Modülün panelini ortala
+        layout.add_widget(panel)
+        ekran.add_widget(layout)
+        self.screen_manager.add_widget(ekran)
+
+    def ekran_degistir(self, ekran_adi):
+        self.screen_manager.current = ekran_adi
 
 if __name__ == "__main__":
     NOVAApp().run()
